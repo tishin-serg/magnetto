@@ -6,10 +6,13 @@ import java.security.NoSuchAlgorithmException;
 import java.time.LocalDateTime;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import ru.xataaa.torrentbot.application.DeliveryTarget;
+import ru.xataaa.torrentbot.application.ExecutionTarget;
 import ru.xataaa.torrentbot.common.DiskSpaceService;
 import ru.xataaa.torrentbot.common.FileSizeFormatter;
 import ru.xataaa.torrentbot.common.MagnetValidator;
@@ -21,8 +24,6 @@ import ru.xataaa.torrentbot.speed.DownloadAlternative;
 import ru.xataaa.torrentbot.speed.DownloadAlternativeRepository;
 import ru.xataaa.torrentbot.telegram.TelegramMessageService;
 import ru.xataaa.torrentbot.torrentsearch.TorrentSearchResult;
-import ru.xataaa.torrentbot.application.DeliveryTarget;
-import ru.xataaa.torrentbot.application.ExecutionTarget;
 
 @Slf4j
 @Service
@@ -125,6 +126,13 @@ public class DownloadJobService {
         }
 
         DownloadTarget effectiveDownloadTarget = downloadTarget == null ? DownloadTarget.VPS : downloadTarget;
+        ExecutionTarget effectiveExecutionTarget = Objects.requireNonNullElse(executionTarget,
+                effectiveDownloadTarget == DownloadTarget.HOME_PC ? ExecutionTarget.HOME_PC : ExecutionTarget.VPS);
+        DeliveryTarget effectiveDeliveryTarget = Objects.requireNonNullElse(deliveryTarget, switch (effectiveDownloadTarget) {
+            case HOME_PC -> DeliveryTarget.HOME_LIBRARY;
+            case VPS -> DeliveryTarget.TELEGRAM_OR_WEBDAV;
+            case S3, S3_LATER -> DeliveryTarget.S3_LIBRARY;
+        });
         LocalDateTime now = timeProvider.now();
         DownloadJob downloadJob = DownloadJob.builder()
                 .id(jobId)
@@ -135,8 +143,8 @@ public class DownloadJobService {
                 .status(DownloadJobStatus.CREATED)
                 .downloadTarget(effectiveDownloadTarget)
                 .userId(userId)
-                .executionTarget(executionTarget)
-                .deliveryTarget(deliveryTarget)
+                .executionTarget(effectiveExecutionTarget)
+                .deliveryTarget(effectiveDeliveryTarget)
                 .seasonNumber(seasonNumber)
                 .episodeNumbers(episodeNumbers)
                 .targetStatus(TargetStatus.READY)
