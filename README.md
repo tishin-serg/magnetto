@@ -604,6 +604,7 @@ Telegram API. Логи используют preview/hash поискового з
 | MGB-11 | Проверка свободного места выбранного VPS/Home qBittorrent до начала загрузки; S3 исключён. Проверка: 155 тестов, `mvnw verify`. |
 | MGB-12 | Первые 15 минут загрузки: порог скорости, три последовательных замера, персистентный монитор, сохранённые альтернативы и ручная/автоматическая замена без удаления данных. Проверка: 162 теста, `mvnw verify`. |
 | MGB-17 | Исправлено создание заявок на загрузку из Telegram после миграции MGB-16. Место скачивания и назначение доставки определяются по выбранной медиатеке. |
+| MGB-18 | MCP для поиска, управления загрузками и доступа к файлам домашней и S3-медиатек. |
 
 Подробный отчёт проверки MGB-06: [`docs/confirmation-test-report.md`](docs/confirmation-test-report.md).
 
@@ -630,3 +631,16 @@ TMDb/JacRed/qBittorrent и Telegram-уведомления, а старые Tele
 на внешнем reverse proxy перед этим стеком; наружу следует публиковать только
 HTTPS-адрес. `http://localhost:8088` подходит лишь для локального smoke-теста и
 не подходит для Shortcut вне домашней сети.
+
+### MCP для ChatGPT (MGB-18)
+
+MCP использует действующий Shortcut API и работает с заявками привязанного Telegram-чата. Инструменты умеют искать фильмы и раздачи, создавать и проверять заявки, выбирать файлы, ставить загрузку на паузу и продолжать её. Поиск в медиатеке возвращает идентификатор файла. По нему можно получить ссылку WebDAV через Tailscale или временную ссылку S3.
+
+Для адаптера нужны Python 3.11 или новее и `uv`. Для отдельного токена MCP передай его SHA-256 в `SHORTCUT_API_MCP_TOKEN_SHA256` у бота. Токен передаётся адаптеру через `MAGNETTO_API_TOKEN`. `MAGNETTO_API_BASE_URL` указывает на HTTPS-адрес API с путём `/api/v1`. Для запуска на том же хосте подходит `http://127.0.0.1:8088/api/v1`.
+
+```powershell
+uv run --with-requirements mcp/requirements.txt python -B mcp/server.py --transport streamable-http
+uv run --with-requirements mcp/requirements.txt python -B -m unittest discover -s mcp -v
+```
+
+Адаптер слушает `127.0.0.1:8768/mcp`. Подключи этот адрес через выделенный [Secure MCP Tunnel](https://developers.openai.com/api/docs/guides/secure-mcp-tunnels), доступный только владельцу медиатеки, и добавь его в личные плагины с веб-версии ChatGPT. Для запуска через stdio используй ту же команду без `--transport`. [Подключение плагина в ChatGPT](https://developers.openai.com/api/docs/guides/custom-mcp-server)

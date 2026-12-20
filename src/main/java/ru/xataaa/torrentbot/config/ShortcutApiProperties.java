@@ -5,7 +5,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 
 @ConfigurationProperties(prefix = "shortcut-api")
 public record ShortcutApiProperties(boolean enabled, UUID userId, Long telegramChatId,
-                                    String tokenSha256, int requestsPerMinute, int creationsPerMinute,
+                                    String tokenSha256, String mcpTokenSha256, int requestsPerMinute, int creationsPerMinute,
                                     String publicUrl, long temporaryTtlHours, String temporaryS3Prefix) {
     public ShortcutApiProperties {
         requestsPerMinute = requestsPerMinute <= 0 ? 30 : requestsPerMinute;

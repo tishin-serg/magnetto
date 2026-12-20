@@ -109,6 +109,7 @@ shortcut-api:
   user-id: ${SHORTCUT_API_USER_ID:}
   telegram-chat-id: ${SHORTCUT_API_TELEGRAM_CHAT_ID:}
   token-sha256: ${SHORTCUT_API_TOKEN_SHA256:}
+  mcp-token-sha256: ${SHORTCUT_API_MCP_TOKEN_SHA256:}
   requests-per-minute: ${SHORTCUT_API_REQUESTS_PER_MINUTE:30}
   creations-per-minute: ${SHORTCUT_API_CREATIONS_PER_MINUTE:5}
   public-url: ${SHORTCUT_API_PUBLIC_URL:}
